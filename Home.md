@@ -208,3 +208,37 @@ Clojure의 **import**가 개념적으로 Java의 **import**구문과 유사하�
 둘째, inner class(**java.lang.Thread.State, java.util.Map.Entry**)를 참조하려면 Java-internal notation 을 사용하여야 합니다.(e.g., **java.lang.Thread$State,java.util.Map$Entry**). 이것은 내부 클래스는 참조에 적용되지만, **import**에는 그렇지 않습니다.
 
 ***
+
+**ns**는 선언적으로 최상위 문서, 이것이 무엇을 필요 대해 참조, 사용, 성공적으로 로드하고 제대로 작동하려면 가져온 필요와 함께 네임 스페이스의 이름을 지정할 수 있습니다. 그것은 이러한 기능의 주위에 매우 얇은 래퍼입니다; 그러므로 이 기능 함수의 pile은 호출합니다:
+
+> (in-ns 'examples.ns)  
+(clojure.core/refer 'clojure.core :exclude '[next replace remove])  
+(require '(clojure [string :as string]  
+[set :as set])  
+'[clojure.java.shell :as sh])  
+(use '(clojure zip xml))  
+(import 'java.util.Date  
+'java.text.SimpleDateFormat  
+'(java.util.concurrent Executors  
+LinkedBlockingQueue))
+
+위는 **ns** 호출과 동일합니다.
+
+> (ns examples.ns  
+(:refer-clojure :exclude [next replace remove])  
+(:require (clojure [string :as string]  
+[set :as set])  
+[clojure.java.shell :as sh])  
+(:use (clojure zip xml))  
+(:import java.util.Date  
+java.text.SimpleDateFormat  
+(java.util.concurrent Executors  
+LinkedBlockingQueue)))  
+
+**refer**, **require**(use 대신 :use 여기서 사용되는 키워드 주목)에 대한 모든 의미는, **ns**는 매크로이기 때문에, 광범위한 이름 인용은 불필요하다.
+
+***
+이전 예제에서 **clojure.core**에서 vars를 누락시켰다. 그들의 이름이(**next, replace, remove**) **clojure.zip**에 정의된 이름과 충돌하기 때문이다. 우리는 몇 줄 아래로 제외하지 않고 **사용**합니다. **clojure.zip**의 **use** **clojure.core**(주의를 갖는)로 부터 참조된 vars 에 매핑되는 재정의된 것이다. 여기에 명시적으로 이를 제외 분명히 우리가 충돌 알고 나중에 메인 테이너 할 수 있습니다.
+***
+
+보통 REPL에서 한번 정의하면, 네임스페이스는 런타임에 검사되고 수정된다. 399페이지 “The Bare REPL”에서 우리는 런타임에서 네임 스페이스 작업에 사용할 수있는 다른 도구에 대해 이야기할 것이다.
