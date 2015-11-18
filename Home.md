@@ -158,3 +158,53 @@ str/trim
 **use**가 양식은 당신이 하나의 사용 형태로 모든 네임 스페이스 참조를 통합 할 수 있다는 것을 의미합니다. **use**하고 **require**할 필요가 제공하는 모든 기능의 상위 집합을 제공합니다. 비록 당신이 그렇지 않으면 앨리어싱을 사용할 수있는 곳이 양식을 **요구**, 해당 사용 형태는 더 이상 거의없고 당신이에 대해 **:only** 인수를 아주 쉽게 참조 기능을 추가 할 수 있습니다.
 
 명시 적으로 현재의 이름 공간에 대해 참조한다 함수의 이름을 단지 옵션 : 어떤 경우에, 그 사용 용도가 제약되지 않도록하는 것이 좋다, 즉, 일반적으로 포함하지 않는 것들이다. 이렇게하면 코드를 사용합니다 어떤 다른 네임 스페이스의 일부가 명확하게하고, 상류 라이브러리를 변경하고 이미 로컬로 선언 할 수 있다. 기능을 추가로 최대 자를수 있는 이름 충돌 경고를 방지 할 수 있습니다.
+
+
+***
+
+**import.** Clojure가 네임 스페이스가 자주 규범적으로 VARS에 map symbol을 매핑하는 동안, 여러 다른 네임 스페이스에 정의 된, 그들은 또한 자바 클래스와 인터페이스에 기호를 매핑합니다. 당신은 현재의 네임 스페이스와 같은 매핑을 추가하는데 **import**를 사용할 수 있습니다.
+**import** 는 가져올 클래스의 전체 이름을 가져올 인수, 또는 패키지를 설명하는 순차적 컬렉션, 클래스의 풀네임을 인자로 가져온다. 클래스를 가져 오면 현재 네임 스페이스 내에서 사용하기 위한 "짧은 이름"을 사용할 수 있습니다 :
+
+> (Date.) ①  
+;= #<CompilerException java.lang.IllegalArgumentException:  
+;= Unable to resolve classname: Date, compiling:(NO_SOURCE_PATH:1)>  
+(java.util.Date.) ②  
+;= #<Date Mon Jul 18 12:31:38 EDT 2011>
+(import 'java.util.Date 'java.text.SimpleDateFormat) ③  
+;= java.text.SimpleDateFormat  
+(.format (SimpleDateFormat. "MM/dd/yyyy") (Date.)) ④
+;= "07/18/2011"
+
+① **Date**는 **java.util** 패키지에 있고, 짧은 이름은 현재 네임스페이스에 포함되지 않았기 때문에 오류가 발생한다.
+② 우리는 전혀 명시 적으로 가져 오지 않고 자바 클래스와 인터페이스를 사용할 수 있지만, 이러한 사용은 불편하게 자세한 정규화 된 클래스 이름을 필요로 합니다.
+③ 당신은 클래스의 이름을 지정 기호로 **가져 오기**를 제공하여 현재 네임 스페이스에 클래스를 가져올 수 있습니다.
+④ 반입 후, 클래스 '짧은 이름들을 참조하는데 사용될 수 있다.
+
+**java.lang** 패키지의 모든 클래스들은 초기값으로 모든 네임스페이스들에 가져오기가 된다. 예를 들어, **java.lang.String**는 **String** 심볼을 통해 사용가능하고, 별도로 **import** 될 필요가 없다.
+
+싱글 패키지로부터 다중 클래스들을 가져오길 원한다면, **require**로 같은 접두어로 네임스페이스를 위한 수용되는 package-prefixed collection 의 종류로 **import** 되어 제공될 수 있다.
+
+> (import '(java.util Arrays Collections))  
+;= java.util.Collections  
+(->> (iterate inc 0)  
+(take 5)  
+into-array  
+Arrays/asList  
+Collections/max)  
+;= 4
+
+이는 드문경우이지만, 같은 네임스페이스로 같은 짧은 이름을 두 클래스를 가져올 수 없다.
+
+> (import 'java.awt.List 'java.util.List)  
+;= #<IllegalStateException java.lang.IllegalStateException:  
+;= List already refers to: class java.awt.List in namespace: user>
+
+해결 방법은 여기 (자바 등)는 네임 스페이스 내에서 가장 자주 사용하는 하나를 가져올의 다른 정규화 된 클래스 이름을 사용하는 것입니다.
+
+***
+
+Clojure의 **import**가 개념적으로 Java의 **import**구문과 유사하지만, 중요한 차이점이 몇 가지 있습니다.
+먼저, **import java.util.*;.** 같은 Java의 와일드카드를 제공하지 않습니다. 싱글 패키지로 부터 다수의 클래스를 가져오려면, 위처럼 package-prefixed 부분으로 각각 열거되어야 합니다.
+둘째, inner class(**java.lang.Thread.State, java.util.Map.Entry**)를 참조하려면 Java-internal notation 을 사용하여야 합니다.(e.g., **java.lang.Thread$State,java.util.Map$Entry**). 이것은 내부 클래스는 참조에 적용되지만, **import**에는 그렇지 않습니다.
+
+***
