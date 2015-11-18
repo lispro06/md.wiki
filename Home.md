@@ -24,9 +24,28 @@ Clojure의 커뮤니티에서의 일반적인 접근 방식에 따라 좋은 경
 
 in-ns. def와 (defn 같은) 모든 그들의 변수들은 ***ns***에 바운드된 현재 네임스페이스 내에 변수를 정의한다.
 
-`
-*ns*
-;= #<Namespace user>
-(defn a [] 42)
+> *ns*
+;= #<Namespace user> 
+(defn a [] 42) 
 ;= #'user/a
-`
+
+in-ns 를 사용하여, 우리는 다른 네임 스페이스 (아직하지 않을 경우 이를 생성하여) 전환 할 수 있습니다. 따라서 우리가 다른 네임 스페이스에 변수를 정의하는게 가능합니다:
+
+> (in-ns 'physics.constants)
+;= #<Namespace physics.constants>
+(def ^:const planck 6.62606957e-34)
+;= #'physics.constants/planck
+
+그러나, 우리는 뭔가 새로운 네임 스페이스에 비스듬히 것을 발견 신속하게 할 것이다 :
+
+> (+ 1 1)
+;= #<CompilerException java.lang.RuntimeException:
+;= Unable to resolve symbol: + in this context, compiling:(NO_SOURCE_PATH:1)>
+
++ 기능 (및 clojure.core 네임 스페이스의 모든 다른 기능)을 사용할 수 없습니다
+그들은 우리가 내 작업 한 기본 사용자 이름 공간에있는 모든 따라 - 비록 그들이 네임 스페이스 자격을 갖춘 심볼을 사용하여 액세스 할 수 있습니다 :
+
+> (clojure.core/range -20 20 4)
+;= (-20 -16 -12 -8 -4 0 4 8 12 16)
+
+네임 스페이스가 바르에 심볼 매핑을 것을 기억하십시오; in-ns 가 네이밍한 네임스페이스로 전환하는 것은 모두이다. 특수 형태 (., DEF, VAR 등을 포함)을 계속 사용할 수 있지만, 우리는 합리적으로 간결하게 코드를 사용하기 위해 우리의 새 네임 스페이스에이 이름 vars 다른 네임 스페이스와 map에서 코드를 로드해야 합니다.
