@@ -24,28 +24,62 @@ Clojure의 커뮤니티에서의 일반적인 접근 방식에 따라 좋은 경
 
 in-ns. def와 (defn 같은) 모든 그들의 변수들은 ***ns***에 바운드된 현재 네임스페이스 내에 변수를 정의한다.
 
-> *ns*
-;= #<Namespace user> 
-(defn a [] 42) 
+> *ns*  
+;= #<Namespace user>   
+(defn a [] 42)   
 ;= #'user/a
 
 in-ns 를 사용하여, 우리는 다른 네임 스페이스 (아직하지 않을 경우 이를 생성하여) 전환 할 수 있습니다. 따라서 우리가 다른 네임 스페이스에 변수를 정의하는게 가능합니다:
 
-> (in-ns 'physics.constants)
-;= #<Namespace physics.constants>
-(def ^:const planck 6.62606957e-34)
+> (in-ns 'physics.constants)  
+;= #<Namespace physics.constants>  
+(def ^:const planck 6.62606957e-34)  
 ;= #'physics.constants/planck
 
 그러나, 우리는 뭔가 새로운 네임 스페이스에 비스듬히 것을 발견 신속하게 할 것이다 :
 
-> (+ 1 1)
-;= #<CompilerException java.lang.RuntimeException:
+> (+ 1 1)  
+;= #<CompilerException java.lang.RuntimeException:  
 ;= Unable to resolve symbol: + in this context, compiling:(NO_SOURCE_PATH:1)>
 
 + 기능 (및 clojure.core 네임 스페이스의 모든 다른 기능)을 사용할 수 없습니다
 그들은 우리가 내 작업 한 기본 사용자 이름 공간에있는 모든 따라 - 비록 그들이 네임 스페이스 자격을 갖춘 심볼을 사용하여 액세스 할 수 있습니다 :
 
-> (clojure.core/range -20 20 4)
+> (clojure.core/range -20 20 4)  
 ;= (-20 -16 -12 -8 -4 0 4 8 12 16)
 
 네임 스페이스가 바르에 심볼 매핑을 것을 기억하십시오; in-ns 가 네이밍한 네임스페이스로 전환하는 것은 모두이다. 특수 형태 (., DEF, VAR 등을 포함)을 계속 사용할 수 있지만, 우리는 합리적으로 간결하게 코드를 사용하기 위해 우리의 새 네임 스페이스에이 이름 vars 다른 네임 스페이스와 map에서 코드를 로드해야 합니다.
+
+**refer.** 네임 스페이스가 이미로드 가정 할 때, 우리는 우리의 네임 스페이스의 vars에 매핑을 추가 참조 할 수 있습니다. 우리는 이전에 user 네임 스페이스에 더미 함수 a를 정의했다. 우리는 a에 더 쉽게 액세스 할 수 있도록, user의 public vars의 모든 우리의 빈 공간에 매핑을 설정할 수 있습니다 :
+
+> user/a  
+;= #<user$a user$a@6080669d>  
+(clojure.core/refer 'user)  
+;= nil  
+(a)  
+;= 42
+
+a는 지금 로컬로 정의 된 것처럼, user/a 에 우리가 사용할 수 있는 VAR에 우리의 현재 네임 스페이스 내에서 매핑됩니다. 즉, 확실히 다른 네임 스페이스에서 var에 액세스 할 수 사방 네임 스페이스 자격을 갖춘 기호를 사용하는 것보다 쉽다.
+비록 간단한 "가져 오기"보다 더 많은 작업을 수행 할 수 있습니다 참조 : 당신은을 지정할 수 있습니다.
+제외 : 만하고, 이름 바꾸기, 각각 그들의 선택적 키워드 인수를 사용하여 현재 이름 공간에 매핑 할 때 특정 var은 제외 포함하거나 이름을 바꿀 수. 예를 들어, 이 clojure.core하지만, 일부 기능을 제외하고 로컬 다른 이름으로 산술 연산자의 일부를 map 참조하자 :
+
+> (clojure.core/refer 'clojure.core  
+:exclude '(range)  
+:rename '{+ add  
+- sub  
+/ div  
+* mul})  
+;= nil  
+(-> 5 (add 18) (mul 2) (sub 6))  
+;= 40  
+(range -20 20 4)  
+;= #<CompilerException java.lang.RuntimeException:  
+;= Unable to resolve symbol: range in this context, compiling:(NO_SOURCE_PATH:1)>
+
+이제 우리는 clojure.core에서 모든 public functions3를 사용할 수 있는 (우리가 포함하지 않은 range 제외), 우리는 연산 기능의 일부에 대해 다른 이름을 사용하고 있습니다. 항상 clojure.core 사전로드 (사용자 네임 스페이스 함)하는 동안, 우리는 종종 그 이상이 필요합니다, 우리는 현명하게 당신의 코드베이스를 구성하기 위해 여러 네임 스페이스에게 자신을 정의 할 수 있습니다. 우리는 로딩 네임 스페이스를위한 시설이 필요합니다.
+
+***
+참조는 거의 직접적으로 사용되지 않고, 그 효과 및 옵션에 널리 사용되는 사용을 통해 사용할 수 있습니다.
+***
+
+**require and use.**
