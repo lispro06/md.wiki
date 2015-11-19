@@ -1,5 +1,5 @@
-# Tools, Platform, and Projects
-## Organizing and Building Clojure Projects
+# PART Ⅲ Tools, Platform, and Projects
+## CHAPTER 8. Organizing and Building Clojure Projects
 
 아이러니하게도, 새로운 유망 프로그래밍 언어를 채택의 가장 어려운 측면 중 하나는 종종 언어 자체 이다. 엔드유저와 설치된 웹 어플리케이션 서버에 당신은 정리하고 당신이 라이브러리와 같은 다른 프로그래머들에 의해, 배포 및 사용할 수있는 유물로 그 새로운 언어로 작성한 코드베이스를 구축 할 필요가 있다. 이러한 문제의 특성은 기존 프로젝트의 일환으로 또는 완전히 새로운 노력의 일환과 특정 배포 요구 사항은 새로운 언어를 사용하는 여부에 따라 크게 달라질 수 있다.
 
