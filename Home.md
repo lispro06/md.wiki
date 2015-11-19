@@ -13,7 +13,7 @@ Clojure의 커뮤니티에서의 일반적인 접근 방식에 따라 좋은 경
 
 빌드의 메커니즘에 들어가기 전에, 우리는 먼저 파일의 물리적 배치뿐만 아니라 당신의 코드베이스의 기능 조직과 관련하여 Clojure의 프로젝트를 구성하는 방법을 설정해야합니다. 이 네임 스페이스에 대해 이야기 의미한다.
 
-# Defining and Using Namespaces
+### Defining and Using Namespaces
 
 “Namespaces” on page 20 에서 Clojure의 네임스페이스를 언급했다.
 
@@ -242,3 +242,44 @@ LinkedBlockingQueue)))
 ***
 
 보통 REPL에서 한번 정의하면, 네임스페이스는 런타임에 검사되고 수정된다. 399페이지 “The Bare REPL”에서 우리는 런타임에서 네임 스페이스 작업에 사용할 수있는 다른 도구에 대해 이야기할 것이다.
+
+#### Namespaces and files
+
+Clojure의 소스 파일을 구성해야하는 방법에 대한 몇 가지 하드 하고 빠른 규칙이 있습니다 :
+
+**Use one file per namespace. 네임스페이스 하나에 파일 하나 사용** 각 네임 스페이스는 별도의 파일에 정의되어야하고, 프로젝트의 Clojure의 소스 루트에서이 파일의 위치는 네임 스페이스의 세그먼트와 일치해야 합니다. 예를 들어, com.mycompany.foo 네임스페이스는 com/mycompany/foo.clj에 위치해야 한다. 그 네임스페이스가 요구되거나 사용되어야 할 때, **(require 'com.mycompany.foo)** com/mycompany/foo.clj 는 로드되는데, 그 후 네임 스페이스를 정의해야 하거나 오류가 발생합니다.
+
+**Use underscores in filenames when namespaces contain dashes. 대시가 포함된 네임스페이스는 파일 이름으로 언더 스코어(_)를 사용** 간단히, 네임스페이스가 com.my-project.foo 라면, com/my_project/foo.clj 에 소스코드가 위치한다. 오직 파일 이름과 네임 스페이스의 세그먼트에 해당하는 디렉토리 인해 변하지 있습니다. 당신은 선언된 이름을 사용하여 Clojure의 코드 네임 스페이스를 참조 계속 것입니다. **(require 'com.myproject.foo)** **(require 'com.my_project.foo)** JVM이 클래스 또는 패키지 이름에 대시를 허용하지 않기 때문에이 작업이 필요합니다. 그렇게 네임 스페이스, vars, locals 등을 포함 Clojure의 개체를 지정할 때 밑줄 대신 대시를 사용하는 것이 일반적으로 관용적이다.
+
+**Start every namespace with a comprehensive ns form. 포괄적인 ns 폼으로 모든 네임스페이스를 시작** 모든 네임스페이스의 "최상위" (통상적으로) 파일에서의 첫번째 Clojure 폼은 잘 만들어진 **ns** 폼이어야 한다; **require** 와 **refer** 같은 네임스페이스-조작 함수의 사용이 없으면, REPL 환경이 불필요한 외부이다. 이외에도 단지 좋은 형태는, **ns** 사용이다:
+
+1. 그렇지 않은 경우 **require** 사용 등으로 통합을 권장합니다.
+2. 쉽게 독자와 코드 이후 테이너는 항상 각 파일의 상단에 위치하기 때문에 주어진 네임 스페이스 종속 관계가 있는지의 즉각적인 인상을 얻을 수 있도록합니다.
+3. **ns** 는 평가되지 않은 이름을 허용 할 수있는 매크로이기 때문에, 리팩토링 필요한 네임 스페이스, 기능, import 클래스의 집합을 수정해야하는 다른 코드 조작 도구에 대한 문을 열어 둡니다. 낮은 수준의 네임 스페이스 수정 양식과 함께 가능한 무제한 평가는 도구가 불가능합니다.
+
+**Avoid cyclic namespace dependencies. 순환 네임스페이스 의존 회피** 방향성 비순환 그래프를 형성해야하는 응용 프로그램 내에서 Clojure의 네임 스페이스 간의 종속성; 의미, 네임 스페이스 X는 자체가 (직접 또는 해당 종속성 중 하나를 통해) 네임 스페이스 X를 필요로하는 네임 스페이스 Y를 필요로 할 수 없습니다. 이 작업을 수행하려고 하면 이 같은 오류가 발생합니다.
+
+> #<Exception java.lang.Exception:  
+Cyclic load dependency:  
+[ /some/namespace/X ]->/some/namespace/Y->[ /some/namespace/X ]>
+
+**Use declare to enable forward references. 참조를 보내는 선언 사용** Clojure의 부하가 가는 대로 이전에 정의 된 VAR에 대한 참조를 해결 각 네임 스페이스의 파일을 연속적으로 각각의 형태. 이 정의되지 않은 VAR를 참조하면 오류가 발생한다 :
+
+> (defn a [x] (+ constant (b x)))  
+;= #<CompilerException java.lang.RuntimeException:  
+;= Unable to resolve symbol: constant in this context, compiling:(NO_SOURCE_PATH:1)>
+
+많은 언어들이 그들에 대한 참조를 해결하기 전에 프로그램 내에서 "매달려" 식별자를 모두 찾을 수 있도록 컴파일 단위를 정의; Clojure에서이 작업을 수행하지 않습니다. 선명도 또는 스타일의 이익을 위해, 당신은 higherlevel을 정의하려는 경우, 모든이 손실되지 않습니다. 낮은 수준의가 참조하는 것 전에 기능 : 사용은 현재 이름 공간에서 VAR는, (자유롭게 **declare**된 vars를 자유롭게 참조)하여 높은 수준의 함수를 정의하고 이전에만 **선언**했던 VAR를 정의 인턴을 선언합니다.
+
+> (declare constant b)  
+;= #'user/b  
+(defn a [x] (+ constant (b x)))  
+;= #'user/a  
+(def constant 42)  
+;= #'user/constant  
+(defn b [y] (max y constant))  
+;= #'user/b  
+(a 100)  
+;= 142
+
+주의해야 할 하나의 주름은 당신이 실제로 이전에 선언 된 VAR를 정의하는 데 소홀히하는 경우, 그 VAR이 높은 수준의 코드를 수행하려고 할 때 거의 확실하게 예외가 발생합니다 런타임에 역 참조 사용할 수없는 자리 값을 얻을 것이다 그것으로 무엇인가.
