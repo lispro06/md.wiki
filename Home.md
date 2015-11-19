@@ -68,7 +68,7 @@ a는 지금 로컬로 정의 된 것처럼, user/a 에 우리가 사용할 수 �
 :rename '{+ add  
 ㅡ sub  
 / div  
-* mul})  
+＊ mul})  
 ;= nil  
 (-> 5 (add 18) (mul 2) (sub 6))  
 ;= 40  
