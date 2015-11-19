@@ -259,7 +259,7 @@ Clojure의 소스 파일을 구성해야하는 방법에 대한 몇 가지 하�
 
 **Avoid cyclic namespace dependencies. 순환 네임스페이스 의존 회피** 방향성 비순환 그래프를 형성해야하는 응용 프로그램 내에서 Clojure의 네임 스페이스 간의 종속성; 의미, 네임 스페이스 X는 자체가 (직접 또는 해당 종속성 중 하나를 통해) 네임 스페이스 X를 필요로하는 네임 스페이스 Y를 필요로 할 수 없습니다. 이 작업을 수행하려고 하면 이 같은 오류가 발생합니다.
 
-> ＃<Exception java.lang.Exception:  
+> ;= #<Exception java.lang.Exception:  
 Cyclic load dependency:  
 [ /some/namespace/X ]->/some/namespace/Y->[ /some/namespace/X ]>
 
