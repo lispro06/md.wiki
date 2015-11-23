@@ -236,3 +236,48 @@ Leiningen가로 청구됩니다 "불에 머리를 설정하지 않도록 설계 
 * **lein compile** _project.clj_의 **:aot** 설정에 기반한 클로저 소스를 AOT 컴파일한다. AOT 컴파일을 위한 Leiningen 설정은, 다음 349페이지의 “AOT compilation configuration”에서 언급한다.
 * **lein pom**은 Maven에 호환되는 프로젝트의 _project.clj_파일의 프로젝트와 의존성 정보를 포함한 _pom.xml_ 파일을 만든다.
 * **lein deps**는 사용 가능한 프로젝트 명세와 필요하다면 다운로드할 수 있도록 보장한다. 이것은 일반적으로 자동적으로 수행된다.(예를 들어, **:dependencies** 벡터가 변경되어도)
+***
+당신이 볼 수 있듯이, 표기법은 Leiningen에 종속성을 설명하기 위해 사용 Maven은 문법적으로 매우 다르다. 그러나, 동일한 정보가 전달되고있다. 이것은 Leiningen 의존성이다.
+> [org.clojure/clojure "1.3.0"]
+메이븐에서도 정확히 동일하다:
+`<dependency>  
+<groupId>org.clojure</groupId>
+<artifactId>clojure</artifactId>
+<version>1.3.0</version>
+</dependency>`
+그것은 더 간결하고, Clojure의 커뮤니티에 확산되어서(예를 들어, 프로젝트 README 파일은 메이븐에서 사용하기에 <종속성> XML의 조각보다 Leiningen 스타일의 종속 벡터를 제공 할 가능성이 높다) 우리가 예에서 사용 Clojure의 라이브러리를 참조 할 때마다 책이 시점에서, 우리는 Leiningen의 표기법을 사용하여 해당 종속성을 제공 할 것입니다.
+***
+
+### AOT compilation configuration
+의존성을 정의하고, 산출물을 패키징하는 것 외에, 클로저 빌드 프로세스에서 당신이 하기 원하는 대부분의 공통된 것의 하나는 클로저 소스들의 AOT 컴파일이다. AOT 컴파일과 관련된 동기와 장단점은 있지만, 계속하기 전에 고려되어야 한다. AOT 컴파일이 프로젝트에 필요하든 원하든 337 페이지의 “Ahead-of-Time Compilation”을 소화하십시오.
+어떤 경우에는, Leiningen과 메이븐 모두, 활성화, 비활성화 및 AOT 컴파일을 구성하는 간단한 방법을 제공합니다.
+**Leiningen.** 기본적으로 Leiningen 프로젝트의 Clojure의 소스에 AOT 컴파일을 수행하지 않습니다. AOT 슬롯을 해당 슬롯의 값이 될 수있는 프로젝트 구성에 : 그것은 이렇게 구성하면 추가가 필요합니다 :
+* **:all**, AOT에 Leiningen하라는 메시지를 표시하는 모두는 프로젝트에있는 모든 네임 스페이스를 컴파일
+* 프로젝트 내에서 네임 스페이스 네임 스페이스를 지정하는 벡터 컴파일.
+Once you’ve added an **:aot** 설정이 추가되었다며, **lein compile**은 AOT 컴파일된 프로젝트의 클로저 네임스페이스를 야기한다.
+**Maven.** AOT 컴파일은 기본적으로 **clojure-maven-plugin으로 활성화되고, 적어도, Example 8-3에 보여진 **clojure** 패키징을 사용한다. 그 패키징은 **clojure-maven-plugin**의 컴패일 목표에 할당한다. Maven 컴파일 상면, 그래서 그 AOT 컴파일은 메이븐의 기본 자바 컴파일 종료 후에 실행된다. 만일 클로저 패키징을 사용하지 않으면, 암묵적으로 이런 상을 설정할 필요가 있다:
+`<plugin>
+<groupId>com.theoryinpractise</groupId>
+<artifactId>clojure-maven-plugin</artifactId>
+<version>1.3.8</version>
+<configuration>
+<warnOnReflection>true</warnOnReflection>
+<temporaryOutputDirectory>false</temporaryOutputDirectory>
+</configuration>
+<executions>
+<execution>
+<id>compile-clojure</id>
+<phase>compile</phase>
+<goals>
+<goal>compile</goal>
+</goals>
+</execution>
+</executions>
+</plugin>`
+
+여기 우리는 또한 AOT 컴파일과 밀접한 관계가 있는 두개의 설정 파라미터를 볼 수 있다.: **warnOnReflection** 과 **temporaryOutputDirectory**.
+각각이 **warn-on-reflection** 가 활성화되어 있는지 여부를 제어하고, AOT 컴파일에 의해 생성된 클래스 파일이 기본 _클래스_ 출력 디렉터리에 저장되어 있는지, 또는 임시 디렉토리로 이동합니다.
+**AOT compilation as a sanity check.** 당신은 AOT의 빌드 과정에서 컴파일 (및 클래스 파일 결과를 무시)을 포함 AOTcompiled 클래스 파일을 배포하지 않으려는 경우에도 Clojure의 프로젝트의 코드에 유용한 전성 검사 할 수 있습니다.
+AOT 컴파일은 문제의 코드는, 네임 스페이스를 모두 참조 라이브러리를 로드 할 수, vars을, 그리고 자바 클래스가 해결 및 로드해야합니다; 이러한 참조의 어떤 문제가있는 경우, AOT 컴파일 단계를 발견 할 것이다.
+**clojure-maven-plugin**은 이 시나리오를 제공한다; 플러그인의 **<configuration>** 엘레멘트로 <temporaryOutputDirectory>true</temporaryOutputDirectory>**를 추가하면, AOT 컴파일은 임시 디렉터리로 직접 출력된다. (나중에 삭제됨). 이 AOT의 전성 검사가 수행되는 것을 보장하지만, 그 결과는 여러분의 패키지 유통에 누출되지 않습니다. Leiningen 현재 AOT 컴파일을 수행하지만, 프로젝트의 산출물 (들)을 포장 할 때 생성 된 클래스 파일을 무시하는 쉬운 방법을 제공하지 않습니다. 현재, 가장 좋은 옵션은 **lein compile**을 호출하고,(AOT 컴파일을 수행하는 것으로) 배포를 위한 프로젝트 패키징을 위해 라이닝겐을 이용하기 전에 **lein clean**을 호출는 것이다.
+유사하게, AOT 컴파일의 과정 중에 ***warn-on-reflection***을 활성화시킬 수 있다. Clojure의는 코드에서 발생하는 상호 운용성 반사 또는 인수 유형 불일치의 각 인스턴스에 대한 경고를 방출합니다. 이 주의들을 활성화시키려면, **<warnOnReflection>true</warnOnReflection>** 엘레멘트를 추가한다. **clojure-maven-plugin** 설정이나, 라이넹겐의 _project.clj_ 파일에 :warn-on-reflection true를 추가한다.
