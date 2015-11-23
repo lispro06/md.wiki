@@ -279,5 +279,45 @@ Once you’ve added an **:aot** 설정이 추가되었다며, **lein compile**�
 각각이 **warn-on-reflection** 가 활성화되어 있는지 여부를 제어하고, AOT 컴파일에 의해 생성된 클래스 파일이 기본 _클래스_ 출력 디렉터리에 저장되어 있는지, 또는 임시 디렉토리로 이동합니다.
 **AOT compilation as a sanity check.** 당신은 AOT의 빌드 과정에서 컴파일 (및 클래스 파일 결과를 무시)을 포함 AOTcompiled 클래스 파일을 배포하지 않으려는 경우에도 Clojure의 프로젝트의 코드에 유용한 전성 검사 할 수 있습니다.
 AOT 컴파일은 문제의 코드는, 네임 스페이스를 모두 참조 라이브러리를 로드 할 수, vars을, 그리고 자바 클래스가 해결 및 로드해야합니다; 이러한 참조의 어떤 문제가있는 경우, AOT 컴파일 단계를 발견 할 것이다.
-**clojure-maven-plugin**은 이 시나리오를 제공한다; 플러그인의 **<configuration>** 엘레멘트로 <temporaryOutputDirectory>true</temporaryOutputDirectory>**를 추가하면, AOT 컴파일은 임시 디렉터리로 직접 출력된다. (나중에 삭제됨). 이 AOT의 전성 검사가 수행되는 것을 보장하지만, 그 결과는 여러분의 패키지 유통에 누출되지 않습니다. Leiningen 현재 AOT 컴파일을 수행하지만, 프로젝트의 산출물 (들)을 포장 할 때 생성 된 클래스 파일을 무시하는 쉬운 방법을 제공하지 않습니다. 현재, 가장 좋은 옵션은 **lein compile**을 호출하고,(AOT 컴파일을 수행하는 것으로) 배포를 위한 프로젝트 패키징을 위해 라이닝겐을 이용하기 전에 **lein clean**을 호출는 것이다.
+**clojure-maven-plugin**은 이 시나리오를 제공한다; 플러그인의 **<configuration>** 엘레멘트로  **<temporaryOutputDirectory>true</temporaryOutputDirectory>**를 추가하면, AOT 컴파일은 임시 디렉터리로 직접 출력된다. (나중에 삭제됨). 이 AOT의 전성 검사가 수행되는 것을 보장하지만, 그 결과는 여러분의 패키지 유통에 누출되지 않습니다. Leiningen 현재 AOT 컴파일을 수행하지만, 프로젝트의 산출물 (들)을 포장 할 때 생성 된 클래스 파일을 무시하는 쉬운 방법을 제공하지 않습니다. 현재, 가장 좋은 옵션은 **lein compile**을 호출하고,(AOT 컴파일을 수행하는 것으로) 배포를 위한 프로젝트 패키징을 위해 라이닝겐을 이용하기 전에 **lein clean**을 호출는 것이다.
 유사하게, AOT 컴파일의 과정 중에 ***warn-on-reflection***을 활성화시킬 수 있다. Clojure의는 코드에서 발생하는 상호 운용성 반사 또는 인수 유형 불일치의 각 인스턴스에 대한 경고를 방출합니다. 이 주의들을 활성화시키려면, **<warnOnReflection>true</warnOnReflection>** 엘레멘트를 추가한다. **clojure-maven-plugin** 설정이나, 라이넹겐의 _project.clj_ 파일에 :warn-on-reflection true를 추가한다.
+
+### Building mixed-source projects
+기존 프로젝트에 Clojure에 추가하고 싶은 경우에, 당신은 하이브리드 프로젝트의 여러 부분을 컴파일하는 순서에 약간의 관심을 지불해야 할 수도 있습니다. 자바 코드는 동일한 프로젝트에서 Clojure의의 유형 정의 양식에 의해 생성라는 클래스를 참조 할 필요가있는 경우 아주 간단하게, 당신은 당신의 자바 소스를 컴파일하기 전에 Clojure의 소스를 컴파일 AOT해야합니다. 귀하의 Clojure 코드 자바 코드에 정의 된 클래스를 참조 할 필요가있는 경우 마찬가지로, 자바 소스 먼저 컴파일 될 필요가 있을 것이다.
+***
+자바 코드가 어떤 Clojure의 정의 유형을 참조하지 않고 Clojure의 코드와 상호 운용되는 경우 혼합 소스 프로젝트와 관련이 빌드 프로세스에 대한 우려는 자바 코드가 같은 프로젝트 내에서 Clojure의 코드를 사용하지 않는 경우에 모든 관련, 또는하지 않을 수 있습니다.
+***
+어떤 경우에, 당신은 내 프로젝트 언어 종속성을 반영하는 빌드 프로세스의 컴파일 단계를 주문해야합니다. Leiningen과 Maven 모두 직설적으로 제공한다.
+**
+**Maven.** **clojure-maven-plugin** 클로저 코드로된 AOT 컴파일 전에 메이븐의 자바 컴파일을 기본 허용한다. 이것은 **process-resources** 같은 **compile**을 우선 실행하는 메이븐의 상태로 실행하는 **clojure-maven-plugin**의 컴파일 목표를 바인딩하여 변경할 수 있다.
+`<plugin>
+<groupId>com.theoryinpractise</groupId>
+<artifactId>clojure-maven-plugin</artifactId>
+<version>1.3.8</version>
+<executions>
+<execution>
+<id>clojure-compile</id>
+<phase>process-resources</phase>
+<goals>
+<goal>compile</goal>
+</goals>
+</execution>
+</executions>
+</plugin>`
+
+**Leiningen.** **:java-source-path defproject** 슬롯을 이용해 자바코드의 위치를 정의한, 라이닝겐은 설정된 AOT 컴파일에 따라 javac를 이용해 자바 코드를 컴파일하도록 초기화 된다.
+Leiningen는이 순서를 반대로 할 수 있지만 통해 프로그램 대신 메이븐과 구성의 변화를 만드는 것을 의미한다. 먼저, **:java-source-path**는 **defproject**에서 정의되지 않은채로 남는다. 대신, 라이닝겐의 초기 컴파일 순서는 효과에서 남긴다. 우리가 하기 원하는 것은 **compile** 태스크의 행위를 대체하여, **javac**는 태스크의 기본 행위가 완료되고 일어난다. 라이닝겐은 robert-hooke 라이브러리를 동반하는데, _project.clj 파일 내에서 간결한 방법을 제공한다.
+
+> (defproject com.clojurebook/lein-mixed-source "1.0.0"  
+:dependencies [[org.clojure/clojure "1.3.0"]]  
+:aot :all)  
+(require '(leiningen compile javac))  ①  
+(add-hook #'leiningen.compile/compile  ②  
+(fn [compile project & args]  ③  
+(apply compile project args)  ④  
+(leiningen.javac/javac (assoc project :java-source-path "srcj"))))  ⑤
+
+① 먼저 주 라이닝겐 네임스페이스를 요청한다.
+② 라이닝겐의 **compile** 태스크를 위한 드라이버 함수로 훅을 추가함; 이것은, **robert-hooke**의 **add-hook** 함수가 **#'leiningen.compile/compile 드라이버 함수 var로 액세스를 요구하기 때문이다.
+③  훅 함수는 현재 **project** 설정의 **#'leiningen.compile/compile** var가 점유한 기원 **compile** 함수와 함께 제공된다. 그리고 기원 **compile** 함수에 통과된 모든 다른 인자들도 제공된다. **add-hook** 이 리턴되고, 훅 함수는 **compile** 태스크의 구현을 넘어 훅 함수는 완료될 것이다.
+④
