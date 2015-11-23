@@ -155,7 +155,8 @@ Maven은 아마 자바 세계에서 가장 일반적으로 사용되는 빌드 �
 메이븐의 구별되는 특징 중 하나는 다른 JVM 기반 도구는 이클립스, 넷빈즈, 그리고 인 IntelliJ 같은 IDE를 같이 메이븐과 우수한 통합을 제공 찾을 것입니다; 허드슨 / 젠킨스, 클로버, 및 Cobertura 같은 팀 시설; 및 NSIS, IzPack, JavaCC에, ANTLR, 셀레늄 등의 보조 빌드 도구. 당신이 당신의 빌드 도구, 또는 그와 같은 도구를 사이에 최대의 통합을하려는 경우 "전체 수명주기"활동이 당신이나 당신의 조직에 중요하다, 당신은 당신의 Clojure의 프로젝트 메이븐에게 심각한 고려해야한다.
 다음은 메이븐에서 간단한 Clojure의 프로젝트를 시작하는 기본 pom.xml 파일은 다음과 같습니다.
 > Example 8-3. Basic pom.xml suitable for simple Clojure projects  
-<project xmlns="http://maven.apache.org/POM/4.0.0"  
+
+`<project xmlns="http://maven.apache.org/POM/4.0.0"  
 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  
 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0  
 http://maven.apache.org/maven-v4_0_0.xsd">  
@@ -191,7 +192,7 @@ http://maven.apache.org/maven-v4_0_0.xsd">
 </plugins>  
 </build>  
 </project>
-
+`
 이 _pom.xml_ 은 아래와 같음:
 
 * 정의 메이븐 좌표 com.clojurebook의 : 샘플 받는다는 프로젝트 : 1.0.0.
@@ -209,3 +210,16 @@ _pom.xml_ 을 사용하는 프로젝트의 일반적인 워크플로우는 아�
 메이븐에서 Clojure의 고유의 모든 기능이 **Clojure-maven-plugin**에 의해 제공되고, Clojure에서의 AOT 컴파일을 호출 제어 옵션을, 프로젝트의 특정 Clojure의 스크립트를 실행, Clojure의 유닛 및 기능 테스트 및 실행을 제공한다. 개발 과정에 유용한 **Clojure:repl**의 많은 목표를 제공한다.
 이외에도 **Clojure-Maven-plugin**에서, 다양한 빌드, 테스트 및 프로젝트 관리 작업을 자동화하는 데 도움뿐만 아니라 외부 도구와 환경과의 메이븐 프로젝트의 향상된 통합을 가능하게 할 수 메이븐 플러그인이 많이 있다.
 일반적으로, 단순히 **foo Maven** 플러그인에 대한 웹 검색, 당신은 당신이 관심있는 **foo**를 위한 유용한 플러그인을 찾을 가능성이 높다.
+
+### Leiningen
+
+Leiningen가로 청구됩니다 "불에 머리를 설정하지 않도록 설계 Clojure에 대한 빌드 도구."이 임무는 메이븐과 Ant는 Clojure의 프로젝트의 가장 일반적인 빌드 요구 사항에 대한 의미 복잡성의 일부 좌절에서 크게 부담했다.
+그것은 Ant 또는 메이븐보다 일반적인 작업에 대한 간단한 전체 워크 플로우를 제공하는 것을 목표로 하고 있다.
+당신은 JVM 외부에서 오는 경우 세계에서 루비, 파이썬, 또는 유사한에서 Languages- 당신은 가능성이 메이븐보다 Leiningen가 더 매력적 찾을 수 있습니다. 이 내부적으로 메이븐의 부품을 재사용하는 동안, Leiningen는 메이븐 의존성 모델의 더 Clojure의-관용적 처리 및 경량화 개발 과정을 제공합니다. 특히, Leiningen의 빌드 프로세스를 변경하거나 연장 메이븐 플러그인을 구축하는 데 필요한 무엇을 비교, Clojure의 안에 모두 상쾌 즐거운 경험을 할 수 있습니다.트레이드 오프는 Leiningen의 설정을 사용할 수 있습니다 성장을 계속하고 플러그인 있지만 Leiningen는 타사 플러그인과 메이븐 생태계 통합 옵션의 배열에 대한 액세스를 제공하지 않는다는 것입니다.
+여기 라이닝겐에서 간단한 클로져 프로젝트를 시작할 수 있는 기본 _project.clj_ 가 있습니다:
+> Example 8-4. Basic project.clj suitable for simple Clojure projects  
+(defproject com.clojurebook/sample-lein-project "1.0.0"  
+:dependencies [[org.clojure/clojure "1.3.0"]])
+
+**defproject**는 Leiningen에 적합한 프로젝트의 모델을 정의하는 매크로입니다. 이외에도 프로젝트 구성, 대부분을 구성하는 키 - 값 쌍에서 프로젝트의 좌표 (여기 Clojure의 기호와 문자열, **com.clojurebook/sample-lein-project "1.0.0" :** 은 메이븐 표기법 **com.clojurebook:sample-lein-project:1.0.0**에 해당한다.).
+*defproject*는 unnamespaced 기호가 같은 값으로 그룹과 이슈 ID를 설정할 수있는 바로 가기를 제공합니다. 이것은 대부분 프로젝트가 조직이다 오픈 소스 프로젝트 수행됩니다; 예를 들어, ring (Clojure의 웹 프레임 워크) 메이븐의 결과로, **defproject**하는 최초의 두 인수로 ring ring:ring:1.0.1.
