@@ -148,3 +148,64 @@ a Taken from http://docs.codehaus.org/display/MAVEN/Dependency+Mediation+and+Con
 ***
 **Stick with what works.** 우리는 이 장의 시작 부분에서 말했듯이 도구를 구축에 관해서 특히 우리가 어떤 절대 아마 진리를-제공하는 것은 불가능하다. 그것은 우리가 Leiningen와 메이븐에 섹션에서 아래 길이에서 논의하여 Clojure 프로젝트에 사용할 도구를 결정하는 데 도움이 몇 가지 추론이 존재했다. 아마 그러나, 다른 사람을 오버라이드 (override) 할 필요가 하나 발견이있다 :
 조직이 주요 JVM 기반의 빌드 툴 체인 표준화 경우, 그것을 계속 사용. Clojure ant, 메이븐, Gradle, Buildr의 플러그인, 우리가 익숙하지 않은 아마 다른 시스템은 아직 이러한 도구를 사용하여 프로젝트에 Clojure 도입, 거기는 간단한 문제이며 빌드 및 프로젝트 관리 프로세스를 방해 필요하지 않습니다 그 장소와 잘 작동 이미 사용 중입니다.
+
+### Maven
+
+Maven은 아마 자바 세계에서 가장 일반적으로 사용되는 빌드 도구입니다.오픈 소스 아파치 프로젝트는, 29의 범위는 대부분의 빌드 도구보다 훨씬 더 넓다 : 광범위한 타사 플러그인 커뮤니티를 통해, 그것은 통합과 같은 것들을 포함하는 소프트웨어 프로젝트의 "전체 수명주기를"관리하는 방법을 제공하는 것을 목표로 코드 컴파일 및 포장의 일반적인 빌드 프로세스에 추가 기능 테스트, 코드 커버리지, 테스트보고 및 릴리스 관리한다.
+메이븐의 구별되는 특징 중 하나는 다른 JVM 기반 도구는 이클립스, 넷빈즈, 그리고 인 IntelliJ 같은 IDE를 같이 메이븐과 우수한 통합을 제공 찾을 것입니다; 허드슨 / 젠킨스, 클로버, 및 Cobertura 같은 팀 시설; 및 NSIS, IzPack, JavaCC에, ANTLR, 셀레늄 등의 보조 빌드 도구. 당신이 당신의 빌드 도구, 또는 그와 같은 도구를 사이에 최대의 통합을하려는 경우 "전체 수명주기"활동이 당신이나 당신의 조직에 중요하다, 당신은 당신의 Clojure의 프로젝트 메이븐에게 심각한 고려해야한다.
+다음은 메이븐에서 간단한 Clojure의 프로젝트를 시작하는 기본 pom.xml 파일은 다음과 같습니다.
+> Example 8-3. Basic pom.xml suitable for simple Clojure projects  
+<project xmlns="http://maven.apache.org/POM/4.0.0"  
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  
+xsi:schemaLocation="http://maven.apache.org/POM/4.0.0  
+http://maven.apache.org/maven-v4_0_0.xsd">  
+<modelVersion>4.0.0</modelVersion>  
+<groupId>com.clojurebook</groupId>  
+<artifactId>sample-maven-project</artifactId>  
+<version>1.0.0</version>  
+<packaging>clojure</packaging>  
+<dependencies>  
+<dependency>  
+<groupId>org.clojure</groupId>  
+<artifactId>clojure</artifactId>  
+<version>1.3.0</version>  
+</dependency>  
+</dependencies>  
+<build>  
+<resources>  
+<resource>  
+<directory>src/main/clojure</directory>  
+</resource>  
+</resources>  
+<plugins>  
+<plugin>  
+<groupId>com.theoryinpractise</groupId>  
+<artifactId>clojure-maven-plugin</artifactId>  
+<version>1.3.8</version>  
+<extensions>true</extensions>  
+<configuration>  
+<warnOnReflection>true</warnOnReflection>  
+<temporaryOutputDirectory>true</temporaryOutputDirectory>  
+</configuration>  
+</plugin>  
+</plugins>  
+</build>  
+</project>
+
+이 _pom.xml_ 은 아래와 같음:
+
+* 정의 메이븐 좌표 com.clojurebook의 : 샘플 받는다는 프로젝트 : 1.0.0.
+* 해당 메이븐 생명주기 단계에 해당 AOT 컴파일 및 단위 테스트 목표를 추가 할 Clojure의-받는다는 - 플러그인을 묻는 Clojure의 포장을 정의합니다.
+* Clojure v1.3.0의 단일 의존성을 (**org.clojure:clojure:1.3.0**)를 설정합니다.
+* 메이븐 자원 디렉토리와 표준 Clojure의 소스 디렉토리가 추가; 이 디렉토리의 Clojure의 소스 파일이 프로젝트의 빌드에 의해 생성 된 .jar 파일에 추가됩니다.
+* 반사 상호 운용성 통화가 발생하는 경우 경고 및 임시 디렉토리에 생성 된 클래스 파일을 증착에 349 페이지, "AOT 컴파일 구성"에 설명 된 "정신 체크"모드에서 AOT 컴파일러를 실행 **clojure-maven-plugin**을 구성합니다(패키지 산출물에 포함되지 않습니다.)
+_pom.xml_ 을 사용하는 프로젝트의 일반적인 워크플로우는 아래와 같다:
+* **mvn Clojure:repl** 프로젝트의 이적 모든 종속성을 포함하도록 설정 클래스 경로에 새로운 Clojure의 REPL을 시작합니다.
+* **mvn package** 는 전성 검사와 Clojure의 소스 파일을 AOT 컴파일하고 해당 파일이 들어있는 _.jar_ 파일을 구축 할 것입니다.
+* **mvn test** 프로젝트에 존재하는 자바와 Clojure의 모든 테스트를 실행합니다 (각각, _test/src/java_, _test/src/clojure_ 가 최상위임)
+* ** mvn install**  -**mvn package**가 하는-로컬 메이븐 저장소에 _.jar_ 파일을 _설치_합니다.
+* **mvn deploy** -**mvn install**가 하는- pom.xml에 추가를 원하는 원격 저장소에 _.jar_ 파일을 배포한다.
+
+메이븐에서 Clojure의 고유의 모든 기능이 **Clojure-maven-plugin**에 의해 제공되고, Clojure에서의 AOT 컴파일을 호출 제어 옵션을, 프로젝트의 특정 Clojure의 스크립트를 실행, Clojure의 유닛 및 기능 테스트 및 실행을 제공한다. 개발 과정에 유용한 **Clojure:repl**의 많은 목표를 제공한다.
+이외에도 **Clojure-Maven-plugin**에서, 다양한 빌드, 테스트 및 프로젝트 관리 작업을 자동화하는 데 도움뿐만 아니라 외부 도구와 환경과의 메이븐 프로젝트의 향상된 통합을 가능하게 할 수 메이븐 플러그인이 많이 있다.
+일반적으로, 단순히 **foo Maven** 플러그인에 대한 웹 검색, 당신은 당신이 관심있는 **foo**를 위한 유용한 플러그인을 찾을 가능성이 높다.
