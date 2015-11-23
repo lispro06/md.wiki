@@ -222,4 +222,17 @@ Leiningen가로 청구됩니다 "불에 머리를 설정하지 않도록 설계 
 :dependencies [[org.clojure/clojure "1.3.0"]])
 
 **defproject**는 Leiningen에 적합한 프로젝트의 모델을 정의하는 매크로입니다. 이외에도 프로젝트 구성, 대부분을 구성하는 키 - 값 쌍에서 프로젝트의 좌표 (여기 Clojure의 기호와 문자열, **com.clojurebook/sample-lein-project "1.0.0" :** 은 메이븐 표기법 **com.clojurebook:sample-lein-project:1.0.0**에 해당한다.).
-*defproject*는 unnamespaced 기호가 같은 값으로 그룹과 이슈 ID를 설정할 수있는 바로 가기를 제공합니다. 이것은 대부분 프로젝트가 조직이다 오픈 소스 프로젝트 수행됩니다; 예를 들어, ring (Clojure의 웹 프레임 워크) 메이븐의 결과로, **defproject**하는 최초의 두 인수로 ring ring:ring:1.0.1.
+*defproject*는 unnamespaced 기호가 같은 값으로 그룹과 이슈 ID를 설정할 수있는 바로 가기를 제공합니다. 이것은 대부분 프로젝트가 _조직인_ 오픈 소스 프로젝트로 수행됩니다; 예를 들어, ring (Clojure의 웹 프레임 워크)은 **defproject**에 최초의 두 인수로 **ring "1.0.1"**를 갖고 있으며, 메이븐의 결과로 **ring:ring:1.0.1**으로 위치된다.
+***
+라이닝겐은 래 프로젝트의스캐폴딩을 만드는 명령을 제공한다. invoking lein new my-project will create a **new my-project**를 호출하는 것은 directory containing a _project.clj_ 파일을 포함하는 디렉터리를 만들고(*my-project "1.0.0-SNAPSHOT"*의 위치), 소스파일들의 위치를 표시하고 테스트한다.
+***
+기본 _project.clj_는 샘플 _pom.xml_과 같이 같은 설정을 제공한다(“Maven” on page 345). 루트 클로저 소스 디렉터리는 _src_ 대신 _src/main/clojure_이고, 루트 클로저 소스 테스트 디렉터리는 _test_ 대신 _src/test/clojure_ 이다. 같은 간단한 프로젝트에 대한 두 가지 방법 사이의 진정한 차이는 Leiningen 빌드의 동작은 메이븐 빌드가 각 단계를 구축하기 위한 일관된 순서와 의미를 적용하는 반면 한 때, 명령이 발행하는 순서대로 lein 의존한다는 것입니다.
+반면, 기본 Leiningen 워크 플로우는 메이븐과 매우 유사하다:
+* **lein repl**은 이전 의존성의 모든 것을포함하도록 포함 된 classpath로 새로운 Clojure REPL을 프로젝트를 시작한다.
+* **lein test**는 프로젝트에서 클로저 테스트의 모든 것을 실행시킨다.(보통 테스트 디렉터리 내).
+* **lein jar**는 performs the same packaging as **mvn package** 처럼 패키징 하지만, 클로저 소스의 AOT 컴파일을을 자동으로 하지는 않는다.
+* **lein uberjar**는 **lein jar**에 의한 것처럼 _uberjar_, _.jar_ 파일을 만들지만, 프로젝트의 전이 의존성은 "언팩"되어 들어간다.
+* Uberjars들은 간단한 배포를 위해 모든 응응프로그램이 하나의 파일로 배포되거나 단일 자바 호출에 의해 실행되는 곳에서 주로 사용된다.
+* **lein compile** _project.clj_의 **:aot** 설정에 기반한 클로저 소스를 AOT 컴파일한다. AOT 컴파일을 위한 Leiningen 설정은, 다음 349페이지의 “AOT compilation configuration”에서 언급한다.
+* **lein pom**은 Maven에 호환되는 프로젝트의 _project.clj_파일의 프로젝트와 의존성 정보를 포함한 _pom.xml_ 파일을 만든다.
+* **lein deps**는 사용 가능한 프로젝트 명세와 필요하다면 다운로드할 수 있도록 보장한다. 이것은 일반적으로 자동적으로 수행된다.(예를 들어, **:dependencies** 벡터가 변경되어도)
