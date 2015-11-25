@@ -159,43 +159,43 @@ Maven은 아마 자바 세계에서 가장 일반적으로 사용되는 빌드 �
 다음은 메이븐에서 간단한 Clojure의 프로젝트를 시작하는 기본 pom.xml 파일은 다음과 같습니다.
 > Example 8-3. Basic pom.xml suitable for simple Clojure projects  
 
-`<project xmlns="http://maven.apache.org/POM/4.0.0"  
+> ＜project xmlns="http://maven.apache.org/POM/4.0.0"  
 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  
 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0  
-http://maven.apache.org/maven-v4_0_0.xsd">  
-<modelVersion>4.0.0</modelVersion>  
-<groupId>com.clojurebook</groupId>  
-<artifactId>sample-maven-project</artifactId>  
-<version>1.0.0</version>  
-<packaging>clojure</packaging>  
-<dependencies>  
-<dependency>  
-<groupId>org.clojure</groupId>  
-<artifactId>clojure</artifactId>  
-<version>1.3.0</version>  
-</dependency>  
-</dependencies>  
-<build>  
-<resources>  
-<resource>  
-<directory>src/main/clojure</directory>  
-</resource>  
-</resources>  
-<plugins>  
-<plugin>  
-<groupId>com.theoryinpractise</groupId>  
-<artifactId>clojure-maven-plugin</artifactId>  
-<version>1.3.8</version>  
-<extensions>true</extensions>  
-<configuration>  
-<warnOnReflection>true</warnOnReflection>  
-<temporaryOutputDirectory>true</temporaryOutputDirectory>  
-</configuration>  
-</plugin>  
-</plugins>  
-</build>  
-</project>
-`
+http://maven.apache.org/maven-v4_0_0.xsd"＞  
+＜modelVersion＞4.0.0＜/modelVersion＞  
+＜groupId＞com.clojurebook＜/groupId＞  
+＜artifactId＞sample-maven-project＜/artifactId＞  
+＜version＞1.0.0＜/version＞  
+＜packaging＞clojure＜/packaging＞  
+＜dependencies＞  
+＜dependency＞  
+＜groupId＞org.clojure＜/groupId＞  
+＜artifactId＞clojure＜/artifactId＞  
+＜version＞1.3.0＜/version＞  
+＜/dependency＞  
+＜/dependencies＞  
+＜build＞  
+＜resources＞  
+＜resource＞  
+＜directory＞src/main/clojure＜/directory＞  
+＜/resource＞  
+＜/resources＞  
+＜plugins＞  
+＜plugin＞  
+＜groupId>com.theoryinpractise＜/groupId＞  
+＜artifactId>clojure-maven-plugin＜/artifactId＞  
+＜version＞1.3.8＜/version＞  
+＜extensions＞true＜/extensions＞  
+＜configuration＞  
+＜warnOnReflection＞true＜/warnOnReflection＞  
+＜temporaryOutputDirectory＞true＜/temporaryOutputDirectory＞  
+＜/configuration＞  
+＜/plugin＞  
+＜/plugins＞  
+＜/build＞  
+＜/project＞
+
 이 _pom.xml_ 은 아래와 같음:
 
 * 메이븐 좌표 **com.clojurebook:sample-maven-project:1.0.0**을 정의.
@@ -254,7 +254,7 @@ Leiningen 은 "Clojure 빌드 도구는 최신으로 설정하도록 설계하�
 그것은 더 간결하고, Clojure의 커뮤니티에 확산되어서(예를 들어, 프로젝트 README 파일은 메이븐에서 사용하기에 **<dependency>** XML의 내용보다 Leiningen 스타일의 의존 벡터를 제공 할 가능성이 높다) 우리가 예에서 사용 Clojure의 라이브러리를 참조 할 때마다 책이 시점에서, 우리는 Leiningen의 표기법을 사용하여 해당 의존성을 제공 할 것입니다.
 ***
 
-![그림. JIT 컴파일러 및 AOT 컴파일러 비교](http://www-01.ibm.com/support/knowledgecenter/SSSTCZ_3.0.0/com.ibm.wrt.rtlinux.doc.30/realtime/rt2_aot.gif)
+![그림. JIT 컴파일러 및 AOT 컴파일러 비교](http://www-01.ibm.com/support/knowledgecenter/api/content/nl/ko/SSSTCZ_3.0.0/com.ibm.wrt.rtlinux.doc.30/realtime/rt2_aot.gif)
 
 ### AOT compilation configuration
 의존성을 정의하고, 산출물을 패키징하는 것 외에, 클로저 빌드 프로세스에서 당신이 하기 원하는 대부분의 공통된 것의 하나는 클로저 소스들의 AOT 컴파일이다. AOT 컴파일과 관련된 동기와 장단점은 있지만, 계속하기 전에 고려되어야 한다. AOT 컴파일이 프로젝트에 필요하든 원하든 337 페이지의 “Ahead-of-Time Compilation”을 소화하십시오.
@@ -265,7 +265,8 @@ Leiningen 은 "Clojure 빌드 도구는 최신으로 설정하도록 설계하�
 
 **:aot** 설정이 추가되었다며, **lein compile**은 AOT 컴파일된 프로젝트의 클로저 네임스페이스를 야기한다.
 **Maven.** AOT 컴파일은 기본적으로 **clojure-maven-plugin으로 활성화되고, 적어도, Example 8-3에 보여진 **clojure** 패키징을 사용한다. 그 패키징은 **clojure-maven-plugin**의 컴패일 목표에 할당한다. Maven 컴파일 상태, 그래서 그 AOT 컴파일은 메이븐의 기본 자바 컴파일 종료 후에 실행된다. 만일 클로저 패키징을 사용하지 않으면, 암묵적으로 이런 상태를 설정할 필요가 있다:
-<＜plugin＞  
+
+>＜plugin＞  
 ＜groupId＞com.theoryinpractise＜/groupId＞  
 ＜artifactId＞clojure-maven-plugin＜/artifactId＞  
 ＜version＞1.3.8＜/version＞  
