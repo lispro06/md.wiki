@@ -254,6 +254,8 @@ Leiningen 은 "Clojure 빌드 도구는 최신으로 설정하도록 설계하�
 그것은 더 간결하고, Clojure의 커뮤니티에 확산되어서(예를 들어, 프로젝트 README 파일은 메이븐에서 사용하기에 **<dependency>** XML의 내용보다 Leiningen 스타일의 의존 벡터를 제공 할 가능성이 높다) 우리가 예에서 사용 Clojure의 라이브러리를 참조 할 때마다 책이 시점에서, 우리는 Leiningen의 표기법을 사용하여 해당 의존성을 제공 할 것입니다.
 ***
 
+![그림. JIT 컴파일러 및 AOT 컴파일러 비교](http://www-01.ibm.com/support/knowledgecenter/SSSTCZ_3.0.0/com.ibm.wrt.rtlinux.doc.30/realtime/rt2_aot.gif)
+
 ### AOT compilation configuration
 의존성을 정의하고, 산출물을 패키징하는 것 외에, 클로저 빌드 프로세스에서 당신이 하기 원하는 대부분의 공통된 것의 하나는 클로저 소스들의 AOT 컴파일이다. AOT 컴파일과 관련된 동기와 장단점은 있지만, 계속하기 전에 고려되어야 한다. AOT 컴파일이 프로젝트에 필요하든 원하든 337 페이지의 “Ahead-of-Time Compilation”을 소화하십시오.
 어떤 경우에는, Leiningen과 메이븐 모두, 활성화, 비활성화 및 AOT 컴파일을 구성하는 간단한 방법을 제공합니다.
